@@ -409,6 +409,9 @@ script:
     - name: incident_id
       required: true
       description: The ID of the incident.
+    - name: hide_polling_output
+      description: Whether to hide the polling messages.
+      hidden: true
     outputs:
     - contextPath: DLP.Incident.id
       description: The ID of the incident.
@@ -420,11 +423,11 @@ script:
       description: The control point (channel) of the incident.
       type: String
     - contextPath: DLP.Incident.created_date
-      description: The creation date of the incident as a numeric timestamp (for example, 1767225600000). The API documentation does not state the unit.
-      type: Number
+      description: The creation date of the incident in ISO 8601 format (for example, 2026-01-01T00:00:00Z).
+      type: Date
     - contextPath: DLP.Incident.modified_date
-      description: The last modification date of the incident as a numeric timestamp (for example, 1767225600000). The API documentation does not state the unit.
-      type: Number
+      description: The last modification date of the incident in ISO 8601 format (for example, 2026-01-01T00:00:00Z).
+      type: Date
     - contextPath: DLP.Incident.status
       description: The status of the incident.
       type: String
@@ -444,8 +447,8 @@ script:
       description: The report ID of the incident.
       type: String
     - contextPath: DLP.Incident.report_date
-      description: The report date of the incident as a numeric timestamp (for example, 1767225600000). The API documentation does not state the unit.
-      type: Number
+      description: The report date of the incident in ISO 8601 format (for example, 2026-01-01T00:00:00Z).
+      type: Date
     - contextPath: DLP.Incident.resolved_by
       description: The value of the resolved_by field of the incident.
       type: String

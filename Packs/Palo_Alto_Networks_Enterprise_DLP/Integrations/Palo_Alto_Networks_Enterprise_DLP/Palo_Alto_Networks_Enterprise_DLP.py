@@ -25,6 +25,11 @@ UPDATE_INCIDENT_URL = "public/incident-feedback"
 SLEEP_TIME_URL = "public/seconds-between-incident-notifications-pull"
 V4_INCIDENTS_PATH = "/v4/api/incidents"
 V4_PAGE_SIZE = 1000
+INCIDENT_POLL_INTERVAL_SECONDS = 30
+INCIDENT_POLL_TIMEOUT_SECONDS = 600
+INCIDENT_PENDING_STATUS = "PENDING"
+INCIDENT_DATE_FIELDS = ("created_date", "modified_date", "report_date")
+INCIDENT_DATE_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
 DEFAULT_FIRST_FETCH = "60 minutes"
 ACCESS_TOKEN = "access_token"
 RESET_KEY = "reset"
@@ -373,6 +378,18 @@ class Client(BaseClient):
         query_string = urllib.parse.urlencode({"token": token, "offset": offset, "pageSize": page_size})
         return self._get_dlp_api_call(full_url=f"{self._v4_incidents_url()}?{query_string}")
 
+    def get_incident(self, incident_id: str) -> tuple[dict[str, Any], int]:
+        """Fetch the details of a single incident from the v4 incidents API.
+
+        Args:
+            incident_id: The ID of the incident.
+
+        Returns:
+            (response_json, status_code): the response contains ``rows`` and ``status``.
+        """
+        encoded_id = urllib.parse.quote(incident_id, safe="")
+        return self._get_dlp_api_call(full_url=f"{self._v4_incidents_url()}/{encoded_id}")
+
     def update_dlp_incident(
         self,
         incident_id: str,
@@ -646,6 +663,98 @@ def update_incident_command(client: Client, args: dict) -> CommandResults:
     else:
         result = CommandResults(outputs_prefix="IncidentUpdate", outputs_key_field="feedback", outputs=output)
     return result
+
+
+def format_incident(row: dict[str, Any]) -> dict[str, Any]:
+    """Return a copy of an incident detail row with its timestamps in ISO 8601 (UTC)."""
+    incident = dict(row)
+    for field in INCIDENT_DATE_FIELDS:
+        parsed_date = parse_created_date(incident.get(field))
+        if parsed_date:
+            incident[field] = parsed_date.astimezone(UTC).strftime(INCIDENT_DATE_FORMAT)
+    return incident
+
+
+def incident_to_table_row(incident: dict[str, Any]) -> dict[str, Any]:
+    """Pick the incident fields shown in the war room table."""
+    devices = incident.get("device_info") or []
+    data_profiles = incident.get("data_profiles") or []
+    return {
+        "ID": incident.get("id"),
+        "Status": incident.get("status"),
+        "Severity": incident.get("severity"),
+        "Action": incident.get("action"),
+        "Channel": incident.get("control_point"),
+        "User Email": incident.get("user_email"),
+        "User Name": incident.get("user_name"),
+        "User Department": incident.get("user_department"),
+        "User Manager": incident.get("user_manager"),
+        "URL": incident.get("url"),
+        "Source": incident.get("source"),
+        "Destination": incident.get("destination"),
+        "Device IP": [device.get("ip") for device in devices if device.get("ip")],
+        "File Name": incident.get("asset_name"),
+        "Data Profiles": [profile.get("name") for profile in data_profiles if profile.get("name")],
+    }
+
+
+def incident_not_found_result(incident_id: str) -> CommandResults:
+    """Build the result returned when no incident has the given ID."""
+    return CommandResults(readable_output=f"No DLP incident was found with the ID {incident_id}.")
+
+
+@polling_function(
+    name="pan-dlp-get-incident",
+    interval=INCIDENT_POLL_INTERVAL_SECONDS,
+    timeout=INCIDENT_POLL_TIMEOUT_SECONDS,
+    poll_message="Waiting for the DLP incident details to be ready.",
+    requires_polling_arg=False,
+)
+def get_incident_command(args: dict[str, Any], client: Client) -> PollResult:
+    """Get the details of a single DLP incident, polling while the result is not ready.
+
+    Args:
+        args: Command arguments.
+        client: DLP client.
+
+    Returns:
+        PollResult: the incident details, or a request to run again while the status is PENDING.
+    """
+    incident_id = str(args.get("incident_id", ""))
+    response, status_code = client.get_incident(incident_id)
+
+    if status_code == 404:
+        return PollResult(response=incident_not_found_result(incident_id))
+    if status_code not in (200, 201, 204):
+        error_message = response.get("error") or response.get("message") or "Could not determine the error reason."
+        raise DemistoException(f"Failed to get incident {incident_id}, got status code {status_code}. {error_message}")
+
+    if response.get("status") == INCIDENT_PENDING_STATUS:
+        demisto.debug(f"The details of incident {incident_id} are not ready yet.")
+        return PollResult(response=None, continue_to_poll=True, args_for_next_run={"incident_id": incident_id})
+
+    rows = response.get("rows") or []
+    if not rows:
+        return PollResult(response=incident_not_found_result(incident_id))
+
+    incidents = [format_incident(row) for row in rows]
+    table_rows = [incident_to_table_row(incident) for incident in incidents]
+    readable_output = tableToMarkdown(
+        f"DLP Incident {incident_id}",
+        table_rows,
+        headers=list(table_rows[0]),
+        url_keys=("URL",),
+        removeNull=True,
+    )
+    return PollResult(
+        response=CommandResults(
+            outputs_prefix="DLP.Incident",
+            outputs_key_field="id",
+            outputs=incidents,
+            readable_output=readable_output,
+            raw_response=response,
+        )
+    )
 
 
 def parse_incident_details(compressed_details: str):
@@ -1182,6 +1291,8 @@ def main():
             next_run, new_incidents = fetch_incidents(client, params)
             demisto.incidents(new_incidents)
             demisto.setLastRun(next_run)
+        elif command == "pan-dlp-get-incident":
+            return_results(get_incident_command(args, client))
         elif command == "pan-dlp-update-incident":
             return_results(update_incident_command(client, args))
         elif command == "pan-dlp-exemption-eligible":
