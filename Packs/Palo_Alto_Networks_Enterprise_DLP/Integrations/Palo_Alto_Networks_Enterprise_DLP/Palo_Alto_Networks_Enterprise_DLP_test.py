@@ -5,6 +5,7 @@ from pathlib import Path
 import demistomock as demisto
 import pytest
 import yaml
+from requests_mock import ANY
 from CommonServerPython import DemistoException, IncidentSeverity
 from freezegun import freeze_time
 from Palo_Alto_Networks_Enterprise_DLP import (
@@ -33,6 +34,8 @@ from Palo_Alto_Networks_Enterprise_DLP import (
     FILTER_PARAMS,
     FILTER_VALUE_MAPS,
     to_xsoar_severity,
+    format_incident,
+    get_incident_command,
 )
 
 
@@ -1665,3 +1668,135 @@ def test_migrate_last_run(last_run: dict, start_timestamp: int, expected: dict):
     """
     result = _migrate_last_run(last_run, start_timestamp)
     assert result == expected
+
+
+INCIDENT_URL = "https://api.dlp.paloaltonetworks.com/v4/api/incidents/incident-1"
+
+
+def load_test_data(name: str) -> dict:
+    return json.loads((Path(__file__).parent / "test_data" / name).read_text())
+
+
+def build_incident_client(mocker) -> Client:
+    mocker.patch("CommonServerPython.ScheduledCommand.raise_error_if_not_supported")
+    mocker.patch.object(demisto, "debug")
+    credentials = {"identifier": "example-access", "password": "example-refresh"}
+    return Client(DLP_URL, AUTH_URL, credentials, False, False)
+
+
+def test_get_incident_command_ready(requests_mock, mocker):
+    """
+    Given: an incident whose details are ready.
+    When: running pan-dlp-get-incident.
+    Then: all details are returned with ISO 8601 dates and the table shows the main fields.
+    """
+    requests_mock.get(INCIDENT_URL, json=load_test_data("incident_details_ready.json"))
+
+    result = get_incident_command({"incident_id": "incident-1"}, build_incident_client(mocker))
+
+    assert result.scheduled_command is None
+    assert result.outputs_prefix == "DLP.Incident"
+    assert result.outputs_key_field == "id"
+    assert result.outputs[0]["created_date"] == "2026-01-01T00:00:00Z"
+    assert result.outputs[0]["modified_date"] == "2026-01-01T01:00:00Z"
+    assert result.outputs[0]["user_email"] == "jane.doe@example.com"
+    assert result.outputs[0]["device_info"] == [{"ip": "192.0.2.10", "name": "example-device"}]
+    assert result.raw_response["rows"][0]["created_date"] == 1767225600000
+    for value in ("jane.doe@example.com", "192.0.2.10", "192.0.2.20", "Example Profile", "PRISMA_ACCESS"):
+        assert value in result.readable_output
+    assert "[https://example.com/upload](https://example.com/upload)" in result.readable_output
+
+
+def test_get_incident_command_pending_polls_again(requests_mock, mocker):
+    """
+    Given: an incident whose details are not ready.
+    When: running pan-dlp-get-incident.
+    Then: the command schedules itself again with the same ID.
+    """
+    requests_mock.get(INCIDENT_URL, json=load_test_data("incident_details_pending.json"))
+
+    result = get_incident_command({"incident_id": "incident-1"}, build_incident_client(mocker))
+
+    scheduled = result.scheduled_command
+    assert scheduled._command == "pan-dlp-get-incident"
+    assert scheduled._next_run == "30"
+    assert scheduled._timeout == "600"
+    assert scheduled._args == {"incident_id": "incident-1", "hide_polling_output": True}
+
+
+@pytest.mark.parametrize(
+    "status_code, body",
+    [(200, "incident_details_empty.json"), (404, "incident_details_empty.json")],
+)
+def test_get_incident_command_not_found(requests_mock, mocker, status_code, body):
+    """
+    Given: an ID that matches no incident.
+    When: running pan-dlp-get-incident.
+    Then: a clear not found message is returned and nothing is polled.
+    """
+    requests_mock.get(INCIDENT_URL, status_code=status_code, json=load_test_data(body))
+    client = build_incident_client(mocker)
+    mocker.patch.object(client, "_refresh_token")
+
+    result = get_incident_command({"incident_id": "incident-1"}, client)
+
+    assert result.readable_output == "No DLP incident was found with the ID incident-1."
+    assert result.scheduled_command is None
+    assert result.outputs is None
+
+
+def test_get_incident_command_api_error(requests_mock, mocker):
+    """
+    Given: the API returns a server error.
+    When: running pan-dlp-get-incident.
+    Then: an error with the status code is raised.
+    """
+    requests_mock.get(INCIDENT_URL, status_code=500, json={"error": "server failure"})
+
+    with pytest.raises(DemistoException, match="status code 500. server failure"):
+        get_incident_command({"incident_id": "incident-1"}, build_incident_client(mocker))
+
+
+def test_get_incident_encodes_the_id(requests_mock, mocker):
+    """
+    Given: an ID that holds path characters.
+    When: requesting the incident.
+    Then: the ID stays a single path segment.
+    """
+    mock = requests_mock.get(ANY, json=load_test_data("incident_details_empty.json"))
+
+    build_incident_client(mocker).get_incident("../x?y")
+
+    assert mock.last_request.url == "https://api.dlp.paloaltonetworks.com/v4/api/incidents/..%2Fx%3Fy"
+
+
+def test_format_incident_keeps_unparsable_values():
+    """
+    Given: a row with a missing and an unparsable date.
+    When: formatting it.
+    Then: those values are left as they are.
+    """
+    assert format_incident({"created_date": None, "report_date": "not-a-date"}) == {
+        "created_date": None,
+        "report_date": "not-a-date",
+    }
+
+
+def test_main_get_incident(mocker):
+    """
+    Given: the pan-dlp-get-incident command.
+    When: running main.
+    Then: the command result is returned.
+    """
+    mocker.patch.object(demisto, "command", return_value="pan-dlp-get-incident")
+    mocker.patch.object(demisto, "args", return_value={"incident_id": "incident-1"})
+    mocker.patch.object(demisto, "params", return_value={"credentials": {"identifier": "a", "password": "b"}})
+    mocker.patch.object(demisto, "info")
+    mocker.patch.object(demisto, "debug")
+    command = mocker.patch("Palo_Alto_Networks_Enterprise_DLP.get_incident_command", return_value="result")
+    return_results = mocker.patch("Palo_Alto_Networks_Enterprise_DLP.return_results")
+
+    main()
+
+    assert command.call_args.args[0] == {"incident_id": "incident-1"}
+    return_results.assert_called_once_with("result")
