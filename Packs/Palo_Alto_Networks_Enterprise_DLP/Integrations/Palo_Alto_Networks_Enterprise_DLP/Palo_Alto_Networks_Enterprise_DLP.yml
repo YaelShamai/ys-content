@@ -243,7 +243,9 @@ configuration:
   defaultvalue: Hi $user🔔, \n\n*We need your feedback:* \n\nYour activity on *$app_name* was blocked due to company policy. The data in this activity contains sensitive information which violates *$data_profile_name* policy.\n\nfilename - *$file_name* \n\n $snippets\n\n
   required: false
   section: Collect
-description: Palo Alto Networks Enterprise DLP discovers and protects company data across every data channel and repository. Integrated Enterprise DLP enables data protection and compliance everywhere without complexity.
+description: |-
+  This connector provides early access to pre-GA functionality. Because it has not yet reached General Availability (GA) standards, features are still evolving, support is limited, and breaking changes may occur. Testing in a non-production environment is recommended.
+  Palo Alto Networks Enterprise DLP discovers and protects company data across every data channel and repository. Integrated Enterprise DLP enables data protection and compliance everywhere without complexity.
 display: Palo Alto Networks Enterprise DLP
 name: Palo Alto Networks Enterprise DLP
 script:
@@ -400,6 +402,308 @@ script:
   - name: pan-dlp-reset-last-run
     deprecated: true
     description: Deprecated. Reset the "last run" timestamp via the integration instance configuration window.
+  - name: pan-dlp-get-incident
+    description: Gets the details of a single DLP incident by its ID. Waits until the result is ready.
+    polling: true
+    arguments:
+    - name: incident_id
+      required: true
+      description: The ID of the incident.
+    - name: hide_polling_output
+      description: Whether to hide the polling messages.
+      hidden: true
+    outputs:
+    - contextPath: DLP.Incident.id
+      description: The ID of the incident.
+      type: String
+    - contextPath: DLP.Incident.tsg_id
+      description: The tenant service group ID of the incident.
+      type: String
+    - contextPath: DLP.Incident.control_point
+      description: The control point (channel) of the incident.
+      type: String
+    - contextPath: DLP.Incident.created_date
+      description: The creation date of the incident in ISO 8601 format (for example, 2026-01-01T00:00:00Z).
+      type: Date
+    - contextPath: DLP.Incident.modified_date
+      description: The last modification date of the incident in ISO 8601 format (for example, 2026-01-01T00:00:00Z).
+      type: Date
+    - contextPath: DLP.Incident.status
+      description: The status of the incident.
+      type: String
+    - contextPath: DLP.Incident.notes
+      description: The notes of the incident.
+      type: String
+    - contextPath: DLP.Incident.severity
+      description: The severity of the incident.
+      type: String
+    - contextPath: DLP.Incident.category
+      description: The category of the incident.
+      type: String
+    - contextPath: DLP.Incident.direction
+      description: The direction of the incident.
+      type: String
+    - contextPath: DLP.Incident.report_id
+      description: The report ID of the incident.
+      type: String
+    - contextPath: DLP.Incident.report_date
+      description: The report date of the incident in ISO 8601 format (for example, 2026-01-01T00:00:00Z).
+      type: Date
+    - contextPath: DLP.Incident.resolved_by
+      description: The value of the resolved_by field of the incident.
+      type: String
+    - contextPath: DLP.Incident.source
+      description: The source of the incident.
+      type: String
+    - contextPath: DLP.Incident.destination
+      description: The destination of the incident.
+      type: String
+    - contextPath: DLP.Incident.url
+      description: The URL of the incident.
+      type: String
+    - contextPath: DLP.Incident.priority
+      description: The priority of the incident.
+      type: Number
+    - contextPath: DLP.Incident.action
+      description: The action of the incident.
+      type: String
+    - contextPath: DLP.Incident.asset_id
+      description: The asset ID.
+      type: String
+    - contextPath: DLP.Incident.asset_name
+      description: The asset name, such as the file name.
+      type: String
+    - contextPath: DLP.Incident.asset_hash
+      description: The asset hash.
+      type: String
+    - contextPath: DLP.Incident.asset_size
+      description: The asset size.
+      type: String
+    - contextPath: DLP.Incident.tag
+      description: The tag of the incident.
+      type: String
+    - contextPath: DLP.Incident.asset_risk
+      description: The asset risk.
+      type: Number
+    - contextPath: DLP.Incident.assigned_to
+      description: The value of the assigned_to field of the incident.
+      type: String
+    - contextPath: DLP.Incident.assignee_name
+      description: The name of the assignee.
+      type: String
+    - contextPath: DLP.Incident.assignee_email
+      description: The email address of the assignee.
+      type: String
+    - contextPath: DLP.Incident.app_id
+      description: The application ID.
+      type: String
+    - contextPath: DLP.Incident.app_type
+      description: The application type.
+      type: String
+    - contextPath: DLP.Incident.app_name
+      description: The application name.
+      type: String
+    - contextPath: DLP.Incident.app_instance_id
+      description: The application instance ID.
+      type: String
+    - contextPath: DLP.Incident.app_tags
+      description: The application tags.
+      type: String
+    - contextPath: DLP.Incident.data_profiles.id
+      description: The data profile ID.
+      type: String
+    - contextPath: DLP.Incident.data_profiles.name
+      description: The data profile name.
+      type: String
+    - contextPath: DLP.Incident.data_profiles.version
+      description: The data profile version.
+      type: String
+    - contextPath: DLP.Incident.data_patterns.id
+      description: The data pattern ID.
+      type: String
+    - contextPath: DLP.Incident.data_patterns.name
+      description: The data pattern name.
+      type: String
+    - contextPath: DLP.Incident.data_patterns.type
+      description: The data pattern type.
+      type: String
+    - contextPath: DLP.Incident.data_patterns.technique
+      description: The data pattern technique.
+      type: String
+    - contextPath: DLP.Incident.data_patterns.language
+      description: The data pattern language.
+      type: String
+    - contextPath: DLP.Incident.data_patterns.category_score
+      description: The category score of the data pattern.
+      type: Number
+    - contextPath: DLP.Incident.data_patterns.high_confidence_frequency
+      description: The high confidence frequency of the data pattern.
+      type: Number
+    - contextPath: DLP.Incident.data_patterns.medium_confidence_frequency
+      description: The medium confidence frequency of the data pattern.
+      type: Number
+    - contextPath: DLP.Incident.data_patterns.low_confidence_frequency
+      description: The low confidence frequency of the data pattern.
+      type: Number
+    - contextPath: DLP.Incident.data_patterns.sub_category_score
+      description: The sub category score of the data pattern.
+      type: Number
+    - contextPath: DLP.Incident.data_patterns.total_detection_frequency
+      description: The total detection frequency of the data pattern.
+      type: Number
+    - contextPath: DLP.Incident.data_patterns.total_strict_detection_frequency
+      description: The total strict detection frequency of the data pattern.
+      type: Number
+    - contextPath: DLP.Incident.data_patterns.strict_detection_frequency
+      description: The strict detection frequency of the data pattern.
+      type: Number
+    - contextPath: DLP.Incident.data_patterns.detection_frequency
+      description: The detection frequency of the data pattern.
+      type: Number
+    - contextPath: DLP.Incident.data_patterns.weighted_frequency
+      description: The weighted frequency of the data pattern.
+      type: Number
+    - contextPath: DLP.Incident.data_patterns.version
+      description: The version of the data pattern.
+      type: Number
+    - contextPath: DLP.Incident.peripheral_info.group_id
+      description: The peripheral group ID.
+      type: String
+    - contextPath: DLP.Incident.peripheral_info.group_name
+      description: The peripheral group name.
+      type: String
+    - contextPath: DLP.Incident.peripheral_info.id
+      description: The peripheral ID.
+      type: String
+    - contextPath: DLP.Incident.peripheral_info.manufacturer_name
+      description: The peripheral manufacturer name.
+      type: String
+    - contextPath: DLP.Incident.peripheral_info.name
+      description: The peripheral name.
+      type: String
+    - contextPath: DLP.Incident.peripheral_info.product_id
+      description: The peripheral product ID.
+      type: String
+    - contextPath: DLP.Incident.peripheral_info.product_name
+      description: The peripheral product name.
+      type: String
+    - contextPath: DLP.Incident.peripheral_info.serial_number
+      description: The peripheral serial number.
+      type: String
+    - contextPath: DLP.Incident.peripheral_info.type
+      description: The peripheral type.
+      type: String
+    - contextPath: DLP.Incident.peripheral_info.vendor_id
+      description: The peripheral vendor ID.
+      type: String
+    - contextPath: DLP.Incident.peripheral_info.is_known
+      description: Whether the peripheral is known.
+      type: Boolean
+    - contextPath: DLP.Incident.policy.policy_id
+      description: The policy ID.
+      type: String
+    - contextPath: DLP.Incident.policy.policy_type
+      description: The policy type.
+      type: String
+    - contextPath: DLP.Incident.policy.policy_version
+      description: The policy version.
+      type: String
+    - contextPath: DLP.Incident.device_info.id
+      description: The device ID.
+      type: String
+    - contextPath: DLP.Incident.device_info.name
+      description: The device name.
+      type: String
+    - contextPath: DLP.Incident.device_info.ip
+      description: The device IP address.
+      type: String
+    - contextPath: DLP.Incident.device_info.serial_number
+      description: The device serial number.
+      type: String
+    - contextPath: DLP.Incident.device_info.loggedin_users
+      description: The users logged in to the device.
+      type: String
+    - contextPath: DLP.Incident.reason_for_action
+      description: The reason for the action.
+      type: String
+    - contextPath: DLP.Incident.endpoint_os_info.dlp_client_version
+      description: The DLP client version of the endpoint.
+      type: String
+    - contextPath: DLP.Incident.endpoint_os_info.gp_version
+      description: The GlobalProtect version of the endpoint.
+      type: String
+    - contextPath: DLP.Incident.endpoint_os_info.os_type
+      description: The OS type of the endpoint.
+      type: String
+    - contextPath: DLP.Incident.endpoint_os_info.os_version
+      description: The OS version of the endpoint.
+      type: String
+    - contextPath: DLP.Incident.user_id
+      description: The ID of the user.
+      type: String
+    - contextPath: DLP.Incident.user_email
+      description: The email address of the user.
+      type: String
+    - contextPath: DLP.Incident.user_name
+      description: The name of the user.
+      type: String
+    - contextPath: DLP.Incident.user_location
+      description: The location of the user.
+      type: String
+    - contextPath: DLP.Incident.user_department
+      description: The department of the user.
+      type: String
+    - contextPath: DLP.Incident.user_manager
+      description: The manager of the user.
+      type: String
+    - contextPath: DLP.Incident.exposure
+      description: The exposure of the incident.
+      type: String
+    - contextPath: DLP.Incident.exposure_details.is_exposed_by_parent_folder
+      description: Whether the asset is exposed by its parent folder.
+      type: Boolean
+    - contextPath: DLP.Incident.exposure_details.is_public_url
+      description: Whether the URL is public.
+      type: Boolean
+    - contextPath: DLP.Incident.exposure_details.is_shared_url
+      description: Whether the URL is shared.
+      type: Boolean
+    - contextPath: DLP.Incident.exposure_details.is_sign_in_required
+      description: Whether sign-in is required.
+      type: Boolean
+    - contextPath: DLP.Incident.exposure_details.cloud_url
+      description: The cloud URL.
+      type: String
+    - contextPath: DLP.Incident.exposure_details.public_url
+      description: The public URL.
+      type: String
+    - contextPath: DLP.Incident.exception_rule_results.id
+      description: The ID of the exception rule result.
+      type: String
+    - contextPath: DLP.Incident.exception_rule_results.data_profile_id
+      description: The data profile ID of the exception rule result.
+      type: String
+    - contextPath: DLP.Incident.exception_rule_results.source_user
+      description: The source user of the exception rule result.
+      type: String
+    - contextPath: DLP.Incident.exception_rule_results.source_group
+      description: The source group of the exception rule result.
+      type: String
+    - contextPath: DLP.Incident.exception_rule_results.destination_app
+      description: The destination app of the exception rule result.
+      type: String
+    - contextPath: DLP.Incident.exception_rule_results.destination_url
+      description: The destination url of the exception rule result.
+      type: String
+    - contextPath: DLP.Incident.exception_rule_results.log_severity
+      description: The log severity of the exception rule result.
+      type: String
+    - contextPath: DLP.Incident.exception_rule_results.action
+      description: The action of the exception rule result.
+      type: String
+    - contextPath: DLP.Incident.exception_rule_results.version
+      description: The version of the exception rule result.
+      type: Number
   dockerimage: demisto/python3:3.12.14.13495286
   isFetchSamples: true
   isfetch: true

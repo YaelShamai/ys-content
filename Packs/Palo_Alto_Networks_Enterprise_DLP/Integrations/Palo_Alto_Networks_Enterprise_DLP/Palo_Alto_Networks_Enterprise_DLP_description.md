@@ -18,3 +18,7 @@ There are 2 methods to authenticate.
 2. Use Cortex XSOAR's credentials store with a **Client ID** and **Client Secret** as the `username` and `password` in case you are using Enterprise DLP through a SASE platform.
 
 For more information on how to create the above credentials, see [the documentation](https://docs.paloaltonetworks.com/enterprise-dlp/enterprise-dlp-admin/configure-enterprise-dlp/configure-exact-data-matching/configure-connectivity-to-the-dlp-cloud-service).
+
+### Permissions
+
+To use `pan-dlp-get-incident`, give the service account the **Superuser** or **DLP Incident Administrator** role, with access to Enterprise DLP. For details, see the [Data Loss Prevention APIs overview](https://pan.dev/dlp/api/).

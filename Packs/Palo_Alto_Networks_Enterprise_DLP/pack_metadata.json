@@ -2,10 +2,10 @@
     "name": "Enterprise DLP by Palo Alto Networks",
     "description": "Palo Alto Networks Enterprise DLP Integration",
     "created": "2020-11-04T18:13:35Z",
-    "support": "xsoar",
-    "author": "Palo Alto Networks Enterprise DLP",
+    "support": "preview",
+    "author": "Palo Alto Networks (Preview)",
     "url": "https://www.paloaltonetworks.com/enterprise-data-loss-prevention",
-    "currentVersion": "2.4.1",
+    "currentVersion": "2.5.0",
     "categories": [
         "Network Security"
     ],

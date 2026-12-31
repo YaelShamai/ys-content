@@ -1,0 +1,24 @@
+{
+    "status": "READY",
+    "rows": [
+        {
+            "id": "incident-1",
+            "control_point": "PRISMA_ACCESS",
+            "created_date": 1767225600000,
+            "modified_date": 1767229200000,
+            "status": "New",
+            "severity": "4",
+            "action": "block",
+            "source": "example-source",
+            "destination": "192.0.2.20",
+            "url": "https://example.com/upload",
+            "asset_name": "example-file.txt",
+            "user_email": "jane.doe@example.com",
+            "user_name": "Jane Doe",
+            "user_department": "Finance",
+            "user_manager": "John Roe",
+            "device_info": [{"ip": "192.0.2.10", "name": "example-device"}],
+            "data_profiles": [{"id": "1", "name": "Example Profile", "version": "1"}]
+        }
+    ]
+}
