@@ -1,3 +1,14 @@
+This connector is currently in Preview, providing early access to integrations built for
+emerging use cases. Preview content has not yet reached General Availability (GA) quality
+standards and differs from standard releases in the following ways:
+
+- **Support:** Assistance is limited; bug fixes are deprioritized compared to GA content and are
+  not covered under standard SLAs.
+- **Stability:** Functionality has been validated in a limited capacity and may be incomplete.
+  Breaking changes may occur without notice (for example, due to underlying API updates).
+- **Environment:** Validation in a non-production environment is recommended prior to
+  production deployment.
+
 Palo Alto Networks Enterprise DLP discovers and protects company data across every data channel and repository. Integrated Enterprise DLP enables data protection and compliance everywhere without complexity.
 This integration was integrated and tested with version 2.0 of Palo Alto Networks Enterprise DLP.
 
@@ -20,6 +31,10 @@ If you use any of these attributes in a custom mapper, layout or playbook, updat
 Go to the `Settings` tab on the DLP web interface.
 Choose `Alerts` on the left menu. Follow all the steps under `Setup Instructions`.
 Make sure the toggle at the bottom is switched on.
+
+### Permissions
+
+To use `pan-dlp-get-incident`, give the service account the **Superuser** or **DLP Incident Administrator** role, with access to Enterprise DLP. For details, see the [Data Loss Prevention APIs overview](https://pan.dev/dlp/api/).
 
 ## Configure Palo Alto Networks Enterprise DLP in Cortex
 
@@ -203,6 +218,127 @@ There are no input arguments for this command.
 #### Context Output
 
 There is no context output for this command.
+
+### pan-dlp-get-incident
+
+***
+Gets the details of a single DLP incident by its ID. Waits until the result is ready.
+
+#### Base Command
+
+`pan-dlp-get-incident`
+
+#### Input
+
+| **Argument Name** | **Description** | **Required** |
+| --- | --- | --- |
+| incident_id | The ID of the incident. | Required |
+
+#### Context Output
+
+| **Path** | **Type** | **Description** |
+| --- | --- | --- |
+| DLP.Incident.id | String | The ID of the incident. |
+| DLP.Incident.tsg_id | String | The tenant service group ID of the incident. |
+| DLP.Incident.control_point | String | The control point \(channel\) of the incident. |
+| DLP.Incident.created_date | Date | The creation date of the incident in ISO 8601 format \(for example, 2026-01-01T00:00:00Z\). |
+| DLP.Incident.modified_date | Date | The last modification date of the incident in ISO 8601 format \(for example, 2026-01-01T00:00:00Z\). |
+| DLP.Incident.status | String | The status of the incident. |
+| DLP.Incident.notes | String | The notes of the incident. |
+| DLP.Incident.severity | String | The severity of the incident. |
+| DLP.Incident.category | String | The category of the incident. |
+| DLP.Incident.direction | String | The direction of the incident. |
+| DLP.Incident.report_id | String | The report ID of the incident. |
+| DLP.Incident.report_date | Date | The report date of the incident in ISO 8601 format \(for example, 2026-01-01T00:00:00Z\). |
+| DLP.Incident.resolved_by | String | The value of the resolved_by field of the incident. |
+| DLP.Incident.source | String | The source of the incident. |
+| DLP.Incident.destination | String | The destination of the incident. |
+| DLP.Incident.url | String | The URL of the incident. |
+| DLP.Incident.priority | Number | The priority of the incident. |
+| DLP.Incident.action | String | The action of the incident. |
+| DLP.Incident.asset_id | String | The asset ID. |
+| DLP.Incident.asset_name | String | The asset name, such as the file name. |
+| DLP.Incident.asset_hash | String | The asset hash. |
+| DLP.Incident.asset_size | String | The asset size. |
+| DLP.Incident.tag | String | The tag of the incident. |
+| DLP.Incident.asset_risk | Number | The asset risk. |
+| DLP.Incident.assigned_to | String | The value of the assigned_to field of the incident. |
+| DLP.Incident.assignee_name | String | The name of the assignee. |
+| DLP.Incident.assignee_email | String | The email address of the assignee. |
+| DLP.Incident.app_id | String | The application ID. |
+| DLP.Incident.app_type | String | The application type. |
+| DLP.Incident.app_name | String | The application name. |
+| DLP.Incident.app_instance_id | String | The application instance ID. |
+| DLP.Incident.app_tags | String | The application tags. |
+| DLP.Incident.data_profiles.id | String | The data profile ID. |
+| DLP.Incident.data_profiles.name | String | The data profile name. |
+| DLP.Incident.data_profiles.version | String | The data profile version. |
+| DLP.Incident.data_patterns.id | String | The data pattern ID. |
+| DLP.Incident.data_patterns.name | String | The data pattern name. |
+| DLP.Incident.data_patterns.type | String | The data pattern type. |
+| DLP.Incident.data_patterns.technique | String | The data pattern technique. |
+| DLP.Incident.data_patterns.language | String | The data pattern language. |
+| DLP.Incident.data_patterns.category_score | Number | The category score of the data pattern. |
+| DLP.Incident.data_patterns.high_confidence_frequency | Number | The high confidence frequency of the data pattern. |
+| DLP.Incident.data_patterns.medium_confidence_frequency | Number | The medium confidence frequency of the data pattern. |
+| DLP.Incident.data_patterns.low_confidence_frequency | Number | The low confidence frequency of the data pattern. |
+| DLP.Incident.data_patterns.sub_category_score | Number | The sub category score of the data pattern. |
+| DLP.Incident.data_patterns.total_detection_frequency | Number | The total detection frequency of the data pattern. |
+| DLP.Incident.data_patterns.total_strict_detection_frequency | Number | The total strict detection frequency of the data pattern. |
+| DLP.Incident.data_patterns.strict_detection_frequency | Number | The strict detection frequency of the data pattern. |
+| DLP.Incident.data_patterns.detection_frequency | Number | The detection frequency of the data pattern. |
+| DLP.Incident.data_patterns.weighted_frequency | Number | The weighted frequency of the data pattern. |
+| DLP.Incident.data_patterns.version | Number | The version of the data pattern. |
+| DLP.Incident.peripheral_info.group_id | String | The peripheral group ID. |
+| DLP.Incident.peripheral_info.group_name | String | The peripheral group name. |
+| DLP.Incident.peripheral_info.id | String | The peripheral ID. |
+| DLP.Incident.peripheral_info.manufacturer_name | String | The peripheral manufacturer name. |
+| DLP.Incident.peripheral_info.name | String | The peripheral name. |
+| DLP.Incident.peripheral_info.product_id | String | The peripheral product ID. |
+| DLP.Incident.peripheral_info.product_name | String | The peripheral product name. |
+| DLP.Incident.peripheral_info.serial_number | String | The peripheral serial number. |
+| DLP.Incident.peripheral_info.type | String | The peripheral type. |
+| DLP.Incident.peripheral_info.vendor_id | String | The peripheral vendor ID. |
+| DLP.Incident.peripheral_info.is_known | Boolean | Whether the peripheral is known. |
+| DLP.Incident.policy.policy_id | String | The policy ID. |
+| DLP.Incident.policy.policy_type | String | The policy type. |
+| DLP.Incident.policy.policy_version | String | The policy version. |
+| DLP.Incident.device_info.id | String | The device ID. |
+| DLP.Incident.device_info.name | String | The device name. |
+| DLP.Incident.device_info.ip | String | The device IP address. |
+| DLP.Incident.device_info.serial_number | String | The device serial number. |
+| DLP.Incident.device_info.loggedin_users | String | The users logged in to the device. |
+| DLP.Incident.reason_for_action | String | The reason for the action. |
+| DLP.Incident.endpoint_os_info.dlp_client_version | String | The DLP client version of the endpoint. |
+| DLP.Incident.endpoint_os_info.gp_version | String | The GlobalProtect version of the endpoint. |
+| DLP.Incident.endpoint_os_info.os_type | String | The OS type of the endpoint. |
+| DLP.Incident.endpoint_os_info.os_version | String | The OS version of the endpoint. |
+| DLP.Incident.user_id | String | The ID of the user. |
+| DLP.Incident.user_email | String | The email address of the user. |
+| DLP.Incident.user_name | String | The name of the user. |
+| DLP.Incident.user_location | String | The location of the user. |
+| DLP.Incident.user_department | String | The department of the user. |
+| DLP.Incident.user_manager | String | The manager of the user. |
+| DLP.Incident.exposure | String | The exposure of the incident. |
+| DLP.Incident.exposure_details.is_exposed_by_parent_folder | Boolean | Whether the asset is exposed by its parent folder. |
+| DLP.Incident.exposure_details.is_public_url | Boolean | Whether the URL is public. |
+| DLP.Incident.exposure_details.is_shared_url | Boolean | Whether the URL is shared. |
+| DLP.Incident.exposure_details.is_sign_in_required | Boolean | Whether sign-in is required. |
+| DLP.Incident.exposure_details.cloud_url | String | The cloud URL. |
+| DLP.Incident.exposure_details.public_url | String | The public URL. |
+| DLP.Incident.exception_rule_results.id | String | The ID of the exception rule result. |
+| DLP.Incident.exception_rule_results.data_profile_id | String | The data profile ID of the exception rule result. |
+| DLP.Incident.exception_rule_results.source_user | String | The source user of the exception rule result. |
+| DLP.Incident.exception_rule_results.source_group | String | The source group of the exception rule result. |
+| DLP.Incident.exception_rule_results.destination_app | String | The destination app of the exception rule result. |
+| DLP.Incident.exception_rule_results.destination_url | String | The destination url of the exception rule result. |
+| DLP.Incident.exception_rule_results.log_severity | String | The log severity of the exception rule result. |
+| DLP.Incident.exception_rule_results.action | String | The action of the exception rule result. |
+| DLP.Incident.exception_rule_results.version | Number | The version of the exception rule result. |
+
+#### Command example
+
+```!pan-dlp-get-incident incident_id=test-id-001```
 
 ## Troubleshooting
 
